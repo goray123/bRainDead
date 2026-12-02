@@ -16,4 +16,12 @@ extends Resource
 @export var umbrella_start: Vector2 = Vector2(190, 425)
 @export var sign_rects: Array[Rect2] = []
 @export var crowd_count: int = 0
+## Controls flip inside [invert_from, invert_to): A blows right, D blows left.
+@export var invert_from: float = -1.0
+@export var invert_to: float = -1.0
+## Signs stay fixed. Each entry is a separate obstacle that slides up/down.
+## Rect2 = starting rect; amplitude (px) and period (s) apply to all.
+@export var moving_obstacles: Array[Rect2] = []
+@export var moving_amplitude: float = 105.0
+@export var moving_period: float = 10.0
 @export var accent: Color = Color("8fdec6")

@@ -4,6 +4,7 @@ extends Node2D
 signal failed
 signal cleared
 signal behavior_changed(value: String)
+signal controls_inverted(inverted: bool)
 
 const MINT_SCENE: PackedScene = preload("res://scenes/mint.tscn")
 const UMBRELLA_SCENE: PackedScene = preload("res://scenes/umbrella.tscn")
@@ -19,6 +20,8 @@ var elapsed: float = 0.0
 var completion_pending: bool = false
 var fail_pending: bool = false
 var wind_override: float = NAN
+var inverted: bool = false
+var moving: Array[MovingObstacle] = []
 
 
 func configure(data: StageDefinition, title_preview: bool = false) -> void:
@@ -33,6 +36,11 @@ func configure(data: StageDefinition, title_preview: bool = false) -> void:
 	_add_solid(Rect2(-180, -170, definition.length + 360, 35))
 	for rect in definition.sign_rects:
 		_add_solid(rect)
+	for rect in definition.moving_obstacles:
+		var obstacle := MovingObstacle.new()
+		obstacle.setup(rect, definition.moving_amplitude, definition.moving_period)
+		add_child(obstacle)
+		moving.append(obstacle)
 	mint = MINT_SCENE.instantiate() as MintWalker
 	mint.position = Vector2(190, 600)
 	mint.definition = definition
@@ -88,11 +96,18 @@ func _physics_process(delta: float) -> void:
 	if not active and not attract:
 		return
 	elapsed += delta
+	for obstacle in moving:
+		obstacle.advance(elapsed)
 	if active:
 		mint.advance(delta)
 		for person in crowd:
 			person.advance(elapsed)
-		umbrella.wind = Input.get_axis("wind_left", "wind_right") if is_nan(wind_override) else wind_override
+		var axis: float = Input.get_axis("wind_left", "wind_right") if is_nan(wind_override) else wind_override
+		var now_inverted: bool = definition.invert_from >= 0.0 and mint.position.x >= definition.invert_from and mint.position.x < definition.invert_to
+		if now_inverted != inverted:
+			inverted = now_inverted
+			controls_inverted.emit(inverted)
+		umbrella.wind = -axis if inverted else axis
 		camera.position.x = clampf(mint.position.x + 310.0, 640.0, definition.length - 640.0)
 		camera.force_update_scroll()
 	rain.advance(delta, camera.position.x - 640.0, camera.position.x + 640.0)
