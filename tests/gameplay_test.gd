@@ -223,6 +223,32 @@ func _run() -> void:
 	ad._on_web_message('{"type":"skip"}')
 	await _settle()
 	_check(app.screen == app.Screen.SELECT and app.ad_screen == null, "Web skip button returns to stage selection after ten seconds")
+	app._show_ad()
+	ad = app.ad_screen
+	ad.set_process(false)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	root.push_input(click)
+	click.button_index = MOUSE_BUTTON_RIGHT
+	for i in range(9):
+		click.pressed = true
+		root.push_input(click)
+		click.pressed = false
+		root.push_input(click)
+	await _settle()
+	_check(app.screen == app.Screen.AD and ad.skip_button.disabled, "Nine right clicks stay in the ad before the countdown ends")
+	click.pressed = true
+	root.push_input(click)
+	await _settle()
+	_check(app.screen == app.Screen.SELECT and app.ad_screen == null and not app.sound.ambience.stream_paused, "Tenth right click skips immediately and restores rain audio")
+	app._show_ad()
+	ad = app.ad_screen
+	ad.set_process(false)
+	root.push_input(click)
+	await _settle()
+	_check(app.screen == app.Screen.AD and ad.skip_button.disabled, "The next ad starts with a fresh right-click count")
+	app._show_select()
 	_check(_count_disabled_buttons(app.ui) == 2, "Stage 1 clear unlocks exactly stage 2")
 	app.save_path = "user://integration-test-progress.cfg"
 	app.disable_save = false

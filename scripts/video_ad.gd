@@ -6,6 +6,7 @@ signal skipped
 
 const VIDEO_ID: String = "liCoGtVaw_M"
 const SKIP_DELAY: float = 10.0
+const RIGHT_CLICKS_TO_SKIP: int = 10
 const PAGE_URL: String = "res://ads/youtube_ad.html"
 
 var elapsed: float = 0.0
@@ -17,6 +18,7 @@ var page_ready: bool = false
 var playback_started: bool = false
 var last_player_error: int = 0
 var _last_remaining: int = -1
+var _right_clicks: int = 0
 var _closing: bool = false
 
 
@@ -78,6 +80,23 @@ func _process(delta: float) -> void:
 		_update_countdown()
 
 
+func _input(event: InputEvent) -> void:
+	if _closing or is_instance_valid(web_view):
+		return
+	if not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_RIGHT:
+		return
+	get_viewport().set_input_as_handled()
+	if event.pressed:
+		_count_right_click()
+
+
+func _count_right_click() -> void:
+	_right_clicks += 1
+	if _right_clicks == RIGHT_CLICKS_TO_SKIP:
+		# Let the input or native IPC callback finish before destroying the player.
+		_finish_skip.call_deferred()
+
+
 func remaining_seconds() -> int:
 	return maxi(0, ceili(SKIP_DELAY - elapsed))
 
@@ -108,6 +127,8 @@ func _on_web_message(message: String) -> void:
 			_configure_page.call_deferred()
 		"skip":
 			request_skip.call_deferred()
+		"right_click":
+			_count_right_click()
 		"playing":
 			if not playback_started:
 				playback_started = true
@@ -126,9 +147,13 @@ func _configure_page() -> void:
 
 
 func request_skip() -> void:
-	if _closing or elapsed < SKIP_DELAY:
+	if elapsed >= SKIP_DELAY:
+		_finish_skip()
+
+
+func _finish_skip() -> void:
+	if _closing:
 		return
-	_closing = true
 	stop()
 	skipped.emit()
 
