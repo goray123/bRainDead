@@ -8,6 +8,7 @@ const STAGES: Array[StageDefinition] = [
 	preload("res://stages/03_trip.tres"),
 	preload("res://stages/04_crowd.tres"),
 	preload("res://stages/05_reverse.tres"),
+	preload("res://stages/06_updown.tres"),
 ]
 const PAPER := Color("ecede2")
 const MUTED := Color("9bb0b5")
@@ -20,7 +21,7 @@ var screen: Screen = Screen.TITLE
 var stage: RainStage
 var selected: int = 0
 var completed: int = 0
-var attempts: Array[int] = [0, 0, 0, 0, 0]
+var attempts: Array[int] = [0, 0, 0, 0, 0, 0]
 var ui: Control
 var overlay: Control
 var layer: CanvasLayer
@@ -133,7 +134,7 @@ func _show_title() -> void:
 	_button(ui, "게임 시작    →", Vector2(77, 513), Vector2(250, 58), _show_select, true)
 	_label(ui, "A / D  또는  ← / →   바람 조작", Vector2(78, 590), 14, MUTED)
 	_label(ui, "젖으면 끝. 다시 하면 그만.", Vector2(78, 617), 13, Color("70898f"))
-	_label(ui, "01—05  /  NO LUCK. JUST WIND.", Vector2(920, 40), 12, MUTED)
+	_label(ui, "01—06  /  NO LUCK. JUST WIND.", Vector2(920, 40), 12, MUTED)
 	_label(ui, "MINT", Vector2(942, 624), 11, MINT)
 	_label(ui, "버려진 우산 하나, 책임은 전부 당신에게.", Vector2(830, 671), 13, MUTED)
 	_sound_control()
@@ -147,7 +148,7 @@ func _show_select() -> void:
 	_label(ui, "THE WAY HOME", Vector2(90, 49), 12, MINT)
 	_label(ui, "오늘도 무사히?", Vector2(86, 76), 40, PAPER, 0, true)
 	_label(ui, "이전 길을 통과해야 다음 길이 열립니다.", Vector2(90, 139), 15, MUTED)
-	var subtitles: Array[String] = ["일정한 걸음, 제멋대로인 우산", "자세를 낮추면, 곧 출발", "가속했으면 멈추기도 해야지", "민트를 찾아라", "손가락이 머리를 못 따라가"]
+	var subtitles: Array[String] = ["일정한 걸음, 제멋대로인 우산", "자세를 낮추면, 곧 출발", "가속했으면 멈추기도 해야지", "민트를 찾아라", "손가락이 머리를 못 따라가", "걸음은 그대로, 장애물은 위아래로"]
 	for i in range(STAGES.size()):
 		var data: StageDefinition = STAGES[i]
 		var unlocked: bool = i == 0 or (completed & (1 << (i - 1))) != 0
@@ -259,7 +260,7 @@ func _on_failed() -> void:
 	var panel := _panel(overlay, Vector2(370, 177), Vector2(540, 360), Color("172d37"))
 	_label(panel, "SOAKED  /  TRY %02d" % attempts[selected], Vector2(35, 27), 12, Color("ed9792"))
 	_label(panel, "민트가 젖었습니다.", Vector2(32, 64), 34, PAPER, 0, true)
-	var messages: Array[String] = ["우산은 거기 있는데, 민트는 여기 있네요.", "민트가 뛴다고는 말 안 했던가요?", "넘어질 줄은 민트도 몰랐을 거예요.", "남의 우산은 당신 편이 아닙니다.", "손은 이미 반대로 누르고 있었죠."]
+	var messages: Array[String] = ["우산은 거기 있는데, 민트는 여기 있네요.", "민트가 뛴다고는 말 안 했던가요?", "넘어질 줄은 민트도 몰랐을 거예요.", "남의 우산은 당신 편이 아닙니다.", "손은 이미 반대로 누르고 있었죠.", "민트는 그대로였는데, 장애물이 움직였네요."]
 	_label(panel, messages[selected], Vector2(36, 132), 16, MUTED, 470)
 	_label(panel, "진행 %d%%   ·   젖음 2.00초" % int(_progress() * 100.0), Vector2(36, 180), 14, Color("b1c6cb"))
 	_button(panel, "다시 도전    R", Vector2(35, 233), Vector2(470, 50), _retry, true)

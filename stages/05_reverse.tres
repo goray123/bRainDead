@@ -6,8 +6,8 @@
 script = ExtResource("1")
 number = 5
 title = "바람이 이상해"
-description = "달리다 보면 손이 거짓말을 합니다.\n보라색 구간에서는 A가 오른바람, D가 왼바람."
-short_label = "REVERSE"
+description = "민트는 또 달립니다.\n그런데 바람이 말을 안 듣네요?"
+short_label = "WIND"
 length = 3000.0
 walk_speed = 86.0
 run_speed = 205.0

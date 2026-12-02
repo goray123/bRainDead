@@ -21,6 +21,7 @@ var completion_pending: bool = false
 var fail_pending: bool = false
 var wind_override: float = NAN
 var inverted: bool = false
+var moving: Array[MovingObstacle] = []
 
 
 func configure(data: StageDefinition, title_preview: bool = false) -> void:
@@ -35,6 +36,11 @@ func configure(data: StageDefinition, title_preview: bool = false) -> void:
 	_add_solid(Rect2(-180, -170, definition.length + 360, 35))
 	for rect in definition.sign_rects:
 		_add_solid(rect)
+	for rect in definition.moving_obstacles:
+		var obstacle := MovingObstacle.new()
+		obstacle.setup(rect, definition.moving_amplitude, definition.moving_period)
+		add_child(obstacle)
+		moving.append(obstacle)
 	mint = MINT_SCENE.instantiate() as MintWalker
 	mint.position = Vector2(190, 600)
 	mint.definition = definition
@@ -90,6 +96,8 @@ func _physics_process(delta: float) -> void:
 	if not active and not attract:
 		return
 	elapsed += delta
+	for obstacle in moving:
+		obstacle.advance(elapsed)
 	if active:
 		mint.advance(delta)
 		for person in crowd:

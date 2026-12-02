@@ -68,7 +68,6 @@ func _draw() -> void:
 		draw_rect(zone, Color("7e6fd0", 0.55))
 		draw_rect(Rect2(definition.invert_from, 596, 5, 124), Color("9a8ce0", 0.75))
 		draw_rect(Rect2(definition.invert_to - 5, 596, 5, 124), Color("9a8ce0", 0.75))
-		_draw_text(Vector2(definition.invert_from + 14, 588), "⇄ REVERSE", 15, Color("cdc4f2"))
 		_draw_text(Vector2(definition.invert_to + 14, 588), "NORMAL", 15, Color("9fd8c4"))
 	# Fixed trip hazard, visible but easy to miss.
 	if definition.trip_at > 0.0:

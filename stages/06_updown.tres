@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="StageDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/stage_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+number = 6
+title = "오르락내리락"
+description = "민트는 평소처럼 걷습니다.\n그런데 길 중간의 장애물이 움직이네요."
+short_label = "UP & DOWN"
+length = 2400.0
+walk_speed = 86.0
+sign_rects = Array[Rect2]([Rect2(1080, 255, 230, 42), Rect2(1820, 280, 200, 42)])
+moving_obstacles = Array[Rect2]([Rect2(1450, 330, 180, 42)])
+moving_amplitude = 105.0
+moving_period = 10.0
+accent = Color(0.98, 0.73, 0.48, 1)
