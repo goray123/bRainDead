@@ -42,7 +42,7 @@ func mark_rain_contact() -> void:
 func update_wetness(delta: float, exposed: bool) -> void:
 	# Called exactly once per physics tick, never once per raindrop.
 	touching_rain = exposed
-	wetness = clampf(wetness + (delta if exposed else -delta), 0.0, MAX_WETNESS)
+	wetness = clampf(wetness + (delta if exposed else +0), 0.0, MAX_WETNESS)
 	if wetness >= MAX_WETNESS - 0.00001 and not soaked_emitted:
 		soaked_emitted = true
 		finished = true
