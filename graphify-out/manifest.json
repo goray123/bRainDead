@@ -1,0 +1,38 @@
+{
+  "tools/run_checks.ps1": {
+    "mtime": 1793879659.8401709,
+    "seen": 1796803705.5722113,
+    "ast_hash": "b011224495d0138fc9d22f72b68bd1bf",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1796803690.9007883,
+    "seen": 1796803705.5722113,
+    "ast_hash": "21ae4b2c995adf20ea958e4c7366a8a4",
+    "semantic_hash": ""
+  },
+  "addons/godot_wry/README.braindead.md": {
+    "mtime": 1796207903.4730546,
+    "seen": 1796803705.5722113,
+    "ast_hash": "6b92a68e5b99c5cc8581f24b5d42d2e7",
+    "semantic_hash": ""
+  },
+  "ads/youtube_ad.html": {
+    "mtime": 1796799841.0236876,
+    "seen": 1796803705.5722113,
+    "ast_hash": "bf420c97454df69f4bb21455af26ebba",
+    "semantic_hash": ""
+  },
+  "addons/godot_wry/icons/webview.svg": {
+    "mtime": 1796207903.5587494,
+    "seen": 1796803705.5722113,
+    "ast_hash": "3316883db0341a441b92406346f24d90",
+    "semantic_hash": ""
+  },
+  "icon.svg": {
+    "mtime": 1793877243.9866652,
+    "seen": 1796803705.5722113,
+    "ast_hash": "a16f2eed1b4496c4abf03d329708ba09",
+    "semantic_hash": ""
+  }
+}

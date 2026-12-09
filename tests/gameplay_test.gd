@@ -36,7 +36,8 @@ func _run() -> void:
 	_check(app.screen == app.Screen.SELECT, "Title opens stage selection")
 	_check(app._completed_count() == 0, "New game starts without completed stages")
 	var menu_buttons: Array[Node] = app.ui.find_children("*", "Button", true, false)
-	_check(app.STAGES.size() == 7 and menu_buttons.size() == 9, "Selection shows seven stages, back and sound")
+	_check(app.STAGES.size() == 7 and menu_buttons.size() == 10 and menu_buttons.has(app.fullscreen_button),
+			"Selection shows seven stages, back, sound and fullscreen")
 	_check(_count_disabled_buttons(app.ui) == 0, "All seven stages are available at the start")
 	if menu_buttons.size() >= 7:
 		(menu_buttons[6] as Button).pressed.emit()

@@ -39,6 +39,8 @@ var wind_right_label: Label
 var timer_label: Label
 var behavior_label: Label
 var sound_button: Button
+var fullscreen_button: Button
+var windowed_mode: Window.Mode = Window.MODE_WINDOWED
 var ad_screen: VideoAd
 var disable_save: bool = false
 
@@ -136,10 +138,11 @@ func _show_title() -> void:
 	_button(ui, "게임 시작    →", Vector2(77, 513), Vector2(250, 58), _show_select, true)
 	_label(ui, "A / D  또는  ← / →   바람 조작", Vector2(78, 590), 14, MUTED)
 	_label(ui, "젖으면 끝. 다시 하면 그만.", Vector2(78, 617), 13, Color("70898f"))
-	_label(ui, "01—%02d  /  NO LUCK. JUST WIND." % STAGES.size(), Vector2(920, 40), 12, MUTED)
+	_label(ui, "01—%02d  /  NO LUCK. JUST WIND." % STAGES.size(), Vector2(800, 40), 12, MUTED)
 	_label(ui, "MINT", Vector2(942, 624), 11, MINT)
 	_label(ui, "버려진 우산 하나, 책임은 전부 당신에게.", Vector2(830, 671), 13, MUTED)
 	_sound_control()
+	_fullscreen_control(ui, Vector2(1120, 37), Vector2(94, 32))
 
 
 func _show_select() -> void:
@@ -167,6 +170,7 @@ func _show_select() -> void:
 	_button(ui, "← 타이틀", Vector2(90, 637), Vector2(160, 39), _show_title)
 	_label(ui, "%d / %d  길을 통과했습니다" % [_completed_count(), STAGES.size()], Vector2(937, 649), 13, MUTED)
 	_sound_control()
+	_fullscreen_control(ui, Vector2(1120, 37), Vector2(94, 32))
 
 
 func _load_stage(index: int, immediately: bool = false) -> void:
@@ -231,11 +235,12 @@ func _pause() -> void:
 	stage.process_mode = Node.PROCESS_MODE_DISABLED
 	stage.umbrella.freeze = true
 	overlay = _full_overlay(Color(INK, 0.72))
-	var panel := _panel(overlay, Vector2(420, 216), Vector2(440, 292), Color("172f39"))
+	var panel := _panel(overlay, Vector2(420, 188), Vector2(440, 348), Color("172f39"))
 	_label(panel, "잠깐, 바람도 쉬자.", Vector2(34, 30), 28, PAPER, 0, true)
 	_button(panel, "계속하기", Vector2(34, 107), Vector2(372, 48), _resume, true)
 	_button(panel, "처음부터 다시", Vector2(34, 166), Vector2(372, 42), _retry)
 	_button(panel, "스테이지 선택", Vector2(34, 218), Vector2(372, 42), _show_select)
+	_fullscreen_control(panel, Vector2(34, 270), Vector2(372, 42))
 
 
 func _resume() -> void:
@@ -480,10 +485,28 @@ func _style(color: Color, border: Color, radius: int) -> StyleBoxFlat:
 
 
 func _sound_control() -> void:
-	sound_button = _button(ui, "음향 OFF" if sound.muted else "음향 ON", Vector2(1120, 37), Vector2(94, 32), _toggle_sound)
+	sound_button = _button(ui, "음향 OFF" if sound.muted else "음향 ON", Vector2(1016, 37), Vector2(94, 32), _toggle_sound)
 
 
 func _toggle_sound() -> void:
 	sound.toggle()
 	if is_instance_valid(sound_button):
 		sound_button.text = "음향 OFF" if sound.muted else "음향 ON"
+
+
+func _fullscreen_control(parent: Control, at: Vector2, dimensions: Vector2) -> void:
+	fullscreen_button = _button(parent, _fullscreen_text(), at, dimensions, _toggle_fullscreen)
+
+
+func _fullscreen_text() -> String:
+	return "창 모드" if get_window().mode >= Window.MODE_FULLSCREEN else "전체 화면"
+
+
+func _toggle_fullscreen() -> void:
+	var window := get_window()
+	if window.mode >= Window.MODE_FULLSCREEN:
+		window.mode = windowed_mode
+	else:
+		windowed_mode = window.mode
+		window.mode = Window.MODE_FULLSCREEN
+	fullscreen_button.text = _fullscreen_text()
