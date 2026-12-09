@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StageDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/stage_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+number = 7
+title = "슈퍼맨 민트"
+description = "민트는 길의 절반에서 높이 날아오릅니다.\n우산을 미리 높이 띄워 주세요."
+short_label = "FLIGHT"
+length = 2500.0
+flight_start_fraction = 0.5
+sign_rects = Array[Rect2]([Rect2(930, 260, 210, 42)])
+accent = Color(1, 0.60, 0.56, 1)

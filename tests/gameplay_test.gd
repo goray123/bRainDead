@@ -35,8 +35,12 @@ func _run() -> void:
 	app._show_select()
 	_check(app.screen == app.Screen.SELECT, "Title opens stage selection")
 	_check(app._completed_count() == 0, "New game starts without completed stages")
-	var locked: int = _count_disabled_buttons(app.ui)
-	_check(locked == 3, "Only stage 1 is initially unlocked")
+	var menu_buttons: Array[Node] = app.ui.find_children("*", "Button", true, false)
+	_check(app.STAGES.size() == 7 and menu_buttons.size() == 9, "Selection shows seven stages, back and sound")
+	_check(_count_disabled_buttons(app.ui) == 0, "All seven stages are available at the start")
+	if menu_buttons.size() >= 7:
+		(menu_buttons[6] as Button).pressed.emit()
+		_check(app.screen == app.Screen.READY and app.stage.definition.number == 7, "A new game can enter stage 7 directly from selection")
 
 	app._load_stage(0)
 	await _settle()
@@ -60,10 +64,7 @@ func _run() -> void:
 	_check(is_equal_approx(mint.wetness, 1.0), "One second of rain gives exactly one second of wetness")
 	for i in range(30):
 		mint.update_wetness(STEP, false)
-	_check(is_equal_approx(mint.wetness, 0.5), "Half a second sheltered removes half a second of wetness")
-	for i in range(120):
-		mint.update_wetness(STEP, false)
-	_check(is_zero_approx(mint.wetness), "Drying clamps at zero")
+	_check(is_equal_approx(mint.wetness, 1.0) and not mint.touching_rain, "Shelter stops wetness from accumulating")
 	for i in range(120):
 		mint.update_wetness(STEP, true)
 	_check(is_equal_approx(mint.wetness, 2.0) and mint.soaked_emitted, "Game over fires at two seconds")
@@ -157,6 +158,7 @@ func _run() -> void:
 
 	await _check_run_start_sequence(1)
 	await _check_run_start_sequence(2)
+	await _check_flight_sequence()
 
 	app._load_stage(0, true)
 	await _settle()
@@ -249,16 +251,26 @@ func _run() -> void:
 	await _settle()
 	_check(app.screen == app.Screen.AD and ad.skip_button.disabled, "The next ad starts with a fresh right-click count")
 	app._show_select()
-	_check(_count_disabled_buttons(app.ui) == 2, "Stage 1 clear unlocks exactly stage 2")
+	_check(_count_disabled_buttons(app.ui) == 0, "All stages are still available after a clear")
 	app.save_path = "user://integration-test-progress.cfg"
 	app.disable_save = false
 	app.completed = 3
-	app.attempts.assign([2, 3, 0, 0])
+	app.attempts[0] = 2
+	app.attempts[1] = 3
+	app.attempts[6] = 4
+	var saved_attempts: Array[int] = app.attempts.duplicate()
 	app._save_progress()
 	app.completed = 0
-	app.attempts.assign([0, 0, 0, 0])
+	app.attempts.fill(0)
 	app._load_progress()
-	_check(app.completed == 3 and app.attempts == [2, 3, 0, 0], "Completion and attempts persist across reload")
+	_check(app.completed == 3 and app.attempts == saved_attempts, "Completion and attempts persist across reload, including stage 7")
+	var old_save := ConfigFile.new()
+	old_save.set_value("progress", "completed", (1 << 7) | (1 << 6) | 1)
+	old_save.set_value("attempts", "6", 3)
+	old_save.set_value("attempts", "7", 5)
+	_check(old_save.save(app.save_path) == OK, "Old save fixture writes successfully")
+	app._load_progress()
+	_check(app.completed == 65 and app.attempts.size() == 7 and app.attempts[6] == 3, "Old saves keep remaining stage records and discard stage 8")
 	app.disable_save = true
 	await _check_umbrella_motion()
 	app.queue_free()
@@ -266,6 +278,68 @@ func _run() -> void:
 	await process_frame
 	print("RESULT: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
+
+
+func _check_flight_sequence() -> void:
+	app._load_stage(6, true)
+	var level: RainStage = app.stage
+	level.set_physics_process(false)
+	var mint: MintWalker = level.mint
+	for tick in range(1800):
+		mint.advance(STEP)
+		if mint.flight == MintWalker.Flight.ASCENDING:
+			break
+	var takeoff_x: float = mint.position.x
+	_check(mint.flight == MintWalker.Flight.ASCENDING and is_equal_approx(app._progress(), 0.5), "Stage 7 takes off at 50% of the playable route")
+	_check(mint.position.y == 600.0 and mint.speed == 0.0, "Mint stops before ascending")
+	var held_x: bool = true
+	for tick in range(60):
+		mint.advance(STEP)
+		held_x = held_x and is_equal_approx(mint.position.x, takeoff_x)
+		if mint.flight == MintWalker.Flight.HOVERING:
+			break
+	_check(held_x and mint.flight == MintWalker.Flight.HOVERING and mint.position.y == 180.0, "Mint rises vertically to the top quarter of the screen")
+	var hover_ticks: int = 0
+	var paused_at_peak: bool = true
+	while mint.flight == MintWalker.Flight.HOVERING and hover_ticks < 60:
+		mint.advance(STEP)
+		hover_ticks += 1
+		paused_at_peak = paused_at_peak and mint.position == Vector2(takeoff_x, 180.0)
+	_check(paused_at_peak and hover_ticks == 18 and mint.flight == MintWalker.Flight.CRUISING, "Mint holds position at the peak for 0.3 seconds")
+	mint.advance(STEP)
+	_check(absf(mint.position.x - takeoff_x - MintWalker.FLIGHT_SPEED * STEP) < 0.001 and mint.position.y == 180.0, "Cruise moves right at the configured speed and a fixed altitude")
+
+	var umbrella: WindUmbrella = level.umbrella
+	umbrella.freeze = true
+	umbrella.position = Vector2(mint.position.x, 425.0)
+	await _settle()
+	level.rain.reset(123)
+	for tick in range(60):
+		level.rain.advance(STEP, 640.0, 1920.0)
+	var uncovered_wetness: float = mint.wetness
+	_check(uncovered_wetness > 0.95 and uncovered_wetness <= 1.00001, "Flying above the canopy accumulates wetness at the usual rate")
+
+	umbrella.position.y = 100.0
+	await _settle()
+	level.rain.reset(123)
+	mint.rain_contact_age = 100.0
+	for tick in range(60):
+		level.rain.advance(STEP, 640.0, 1920.0)
+	_check(not mint.touching_rain and is_equal_approx(mint.wetness, uncovered_wetness), "A canopy positioned above the flight blocks rain")
+
+	umbrella.position.y = 425.0
+	await _settle()
+	level.rain.reset(123)
+	mint.wetness = 0.0
+	level.set_physics_process(true)
+	for tick in range(150):
+		await physics_frame
+		if app.screen == app.Screen.FAILED:
+			break
+	_check(app.screen == app.Screen.FAILED and app.overlay != null and app._progress() < 1.0, "A dry Mint still gets soaked before home if the canopy stays below the flight")
+	app._retry()
+	_check(app.stage.mint.flight == MintWalker.Flight.GROUNDED and app.stage.mint.position.y == 600.0, "Retry resets flight to a grounded start")
+	await _settle()
 
 
 func _check_run_start_sequence(stage_index: int) -> void:

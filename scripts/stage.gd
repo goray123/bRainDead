@@ -42,7 +42,7 @@ func configure(data: StageDefinition, title_preview: bool = false) -> void:
 		add_child(obstacle)
 		moving.append(obstacle)
 	mint = MINT_SCENE.instantiate() as MintWalker
-	mint.position = Vector2(190, 600)
+	mint.position = Vector2(StageDefinition.START_X, 600)
 	mint.definition = definition
 	mint.z_index = 10
 	add_child(mint)
